@@ -14,4 +14,6 @@ public interface TournamentRegistrationRepository extends JpaRepository<Tourname
             order by count(r) desc, t.name
             """)
     List<TournamentRegistrationCount> countRegistrationsPerTournament();
+
+    boolean existsByPlayer_IdAndTournament_Id(Long playerId, Long tournamentId);
 }
