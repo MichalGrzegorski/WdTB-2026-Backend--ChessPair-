@@ -21,6 +21,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import pl.wsb.chesspair.tournament.application.PlayerAlreadyRegisteredException;
 import pl.wsb.chesspair.tournament.application.TournamentRegistrationService;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationResponseDTO;
+import pl.wsb.chesspair.tournament.application.ResourceNotFoundException;
+import pl.wsb.chesspair.tournament.dto.TournamentRegistrationCountDTO;
 
 @WebMvcTest(TournamentRegistrationController.class)
 class TournamentRegistrationControllerTest {
@@ -72,6 +74,36 @@ class TournamentRegistrationControllerTest {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Gracz już zapisany"));
+    }
+
+    @Test
+    @DisplayName("GET po id zwraca 200 i jeden zapis")
+    void byId() throws Exception {
+        when(service.byId(8L)).thenReturn(registration());
+
+        mvc.perform(get(URL + "/8"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(8));
+    }
+
+    @Test
+    @DisplayName("GET nieistniejącego zapisu zwraca 404")
+    void byIdNotFound() throws Exception {
+        when(service.byId(999L)).thenThrow(new ResourceNotFoundException("Zapis 999 nie istnieje"));
+
+        mvc.perform(get(URL + "/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Nie znaleziono"));
+    }
+
+    @Test
+    @DisplayName("GET raportu zwraca 200 i liczbę zgłoszeń")
+    void report() throws Exception {
+        when(service.report()).thenReturn(List.of(new TournamentRegistrationCountDTO("Jesienny turniej Merito", 2)));
+
+        mvc.perform(get(URL + "/report"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].registrations").value(2));
     }
 
     private static TournamentRegistrationResponseDTO registration() {
