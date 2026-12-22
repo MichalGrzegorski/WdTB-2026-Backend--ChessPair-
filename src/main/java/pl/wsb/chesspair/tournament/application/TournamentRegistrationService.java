@@ -12,6 +12,7 @@ import pl.wsb.chesspair.tournament.entity.Tournament;
 import pl.wsb.chesspair.tournament.entity.TournamentRegistration;
 import pl.wsb.chesspair.tournament.repository.TournamentRegistrationRepository;
 import pl.wsb.chesspair.tournament.repository.TournamentRepository;
+import pl.wsb.chesspair.tournament.dto.TournamentRegistrationCountDTO;
 
 @Service
 @Transactional(readOnly = true)
@@ -37,6 +38,12 @@ public class TournamentRegistrationService {
 
     public TournamentRegistrationResponseDTO byId(Long id) {
         return TournamentRegistrationResponseDTO.from(find(id));
+    }
+
+    public List<TournamentRegistrationCountDTO> report() {
+        return registrations.countRegistrationsPerTournament().stream()
+                .map(TournamentRegistrationCountDTO::from)
+                .toList();
     }
 
     @Transactional

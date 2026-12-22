@@ -14,6 +14,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.wsb.chesspair.tournament.application.TournamentRegistrationService;
 import pl.wsb.chesspair.tournament.dto.NewTournamentRegistrationRequestDTO;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationResponseDTO;
+import pl.wsb.chesspair.tournament.dto.TournamentRegistrationCountDTO;
 
 @RestController
 @RequestMapping("/api/registrations")
@@ -33,6 +34,11 @@ public class TournamentRegistrationController {
     @GetMapping("/{id}")
     public TournamentRegistrationResponseDTO byId(@PathVariable Long id) {
         return service.byId(id);
+    }
+
+    @GetMapping("/report")
+    public List<TournamentRegistrationCountDTO> report() {
+        return service.report();
     }
 
     @PostMapping
