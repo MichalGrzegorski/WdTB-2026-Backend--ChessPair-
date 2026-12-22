@@ -35,17 +35,26 @@ public class TournamentRegistrationService {
         return registrations.findAll().stream().map(TournamentRegistrationResponseDTO::from).toList();
     }
 
+    public TournamentRegistrationResponseDTO byId(Long id) {
+        return TournamentRegistrationResponseDTO.from(find(id));
+    }
+
     @Transactional
     public TournamentRegistrationResponseDTO register(NewTournamentRegistrationRequestDTO request) {
         Player player = players.findById(request.getPlayerId())
-                .orElseThrow(() -> new IllegalArgumentException("Gracz " + request.getPlayerId() + " nie istnieje"));
+                .orElseThrow(() -> new ResourceNotFoundException("Gracz " + request.getPlayerId() + " nie istnieje"));
         Tournament tournament = tournaments.findById(request.getTournamentId())
-                .orElseThrow(() -> new IllegalArgumentException("Turniej " + request.getTournamentId() + " nie istnieje"));
+                .orElseThrow(() -> new ResourceNotFoundException("Turniej " + request.getTournamentId() + " nie istnieje"));
         if (registrations.existsByPlayer_IdAndTournament_Id(player.getId(), tournament.getId())) {
             throw new PlayerAlreadyRegisteredException(player.getNickname(), tournament.getName());
         }
         TournamentRegistration saved = registrations.save(
                 new TournamentRegistration(player, tournament, LocalDateTime.now(), NEW_STATUS));
         return TournamentRegistrationResponseDTO.from(saved);
+    }
+
+    private TournamentRegistration find(Long id) {
+        return registrations.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Zapis " + id + " nie istnieje"));
     }
 }
