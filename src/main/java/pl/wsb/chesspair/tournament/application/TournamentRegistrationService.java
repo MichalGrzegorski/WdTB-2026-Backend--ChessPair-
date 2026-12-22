@@ -1,0 +1,51 @@
+package pl.wsb.chesspair.tournament.application;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import pl.wsb.chesspair.player.entity.Player;
+import pl.wsb.chesspair.player.repository.PlayerRepository;
+import pl.wsb.chesspair.tournament.dto.NewTournamentRegistrationRequestDTO;
+import pl.wsb.chesspair.tournament.dto.TournamentRegistrationResponseDTO;
+import pl.wsb.chesspair.tournament.entity.Tournament;
+import pl.wsb.chesspair.tournament.entity.TournamentRegistration;
+import pl.wsb.chesspair.tournament.repository.TournamentRegistrationRepository;
+import pl.wsb.chesspair.tournament.repository.TournamentRepository;
+
+@Service
+@Transactional(readOnly = true)
+public class TournamentRegistrationService {
+
+    private static final String NEW_STATUS = "PENDING";
+
+    private final TournamentRegistrationRepository registrations;
+    private final PlayerRepository players;
+    private final TournamentRepository tournaments;
+
+    public TournamentRegistrationService(TournamentRegistrationRepository registrations,
+                                         PlayerRepository players,
+                                         TournamentRepository tournaments) {
+        this.registrations = registrations;
+        this.players = players;
+        this.tournaments = tournaments;
+    }
+
+    public List<TournamentRegistrationResponseDTO> all() {
+        return registrations.findAll().stream().map(TournamentRegistrationResponseDTO::from).toList();
+    }
+
+    @Transactional
+    public TournamentRegistrationResponseDTO register(NewTournamentRegistrationRequestDTO request) {
+        Player player = players.findById(request.getPlayerId())
+                .orElseThrow(() -> new IllegalArgumentException("Gracz " + request.getPlayerId() + " nie istnieje"));
+        Tournament tournament = tournaments.findById(request.getTournamentId())
+                .orElseThrow(() -> new IllegalArgumentException("Turniej " + request.getTournamentId() + " nie istnieje"));
+        if (registrations.existsByPlayer_IdAndTournament_Id(player.getId(), tournament.getId())) {
+            throw new PlayerAlreadyRegisteredException(player.getNickname(), tournament.getName());
+        }
+        TournamentRegistration saved = registrations.save(
+                new TournamentRegistration(player, tournament, LocalDateTime.now(), NEW_STATUS));
+        return TournamentRegistrationResponseDTO.from(saved);
+    }
+}
