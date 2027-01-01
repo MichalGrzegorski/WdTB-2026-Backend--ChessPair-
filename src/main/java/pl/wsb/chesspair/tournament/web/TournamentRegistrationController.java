@@ -5,6 +5,7 @@ import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pl.wsb.chesspair.tournament.application.TournamentRegistrationService;
 import pl.wsb.chesspair.tournament.dto.NewTournamentRegistrationRequestDTO;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationResponseDTO;
+import pl.wsb.chesspair.tournament.dto.TournamentRegistrationCountDTO;
 
 @RestController
 @RequestMapping("/api/registrations")
@@ -27,6 +29,16 @@ public class TournamentRegistrationController {
     @GetMapping
     public List<TournamentRegistrationResponseDTO> all() {
         return service.all();
+    }
+
+    @GetMapping("/{id}")
+    public TournamentRegistrationResponseDTO byId(@PathVariable Long id) {
+        return service.byId(id);
+    }
+
+    @GetMapping("/report")
+    public List<TournamentRegistrationCountDTO> report() {
+        return service.report();
     }
 
     @PostMapping

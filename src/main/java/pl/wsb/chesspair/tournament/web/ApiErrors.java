@@ -5,6 +5,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.wsb.chesspair.tournament.application.PlayerAlreadyRegisteredException;
+import pl.wsb.chesspair.tournament.application.ResourceNotFoundException;
 
 @RestControllerAdvice
 public class ApiErrors {
@@ -12,6 +13,11 @@ public class ApiErrors {
     @ExceptionHandler(PlayerAlreadyRegisteredException.class)
     public ProblemDetail alreadyRegistered(PlayerAlreadyRegisteredException e) {
         return problem(HttpStatus.CONFLICT, "Gracz już zapisany", e);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ProblemDetail notFound(ResourceNotFoundException e) {
+        return problem(HttpStatus.NOT_FOUND, "Nie znaleziono", e);
     }
 
     private static ProblemDetail problem(HttpStatus status, String title, RuntimeException e) {
