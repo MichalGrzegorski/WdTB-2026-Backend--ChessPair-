@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Import;
 import pl.wsb.chesspair.tournament.dto.NewTournamentRegistrationRequestDTO;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationResponseDTO;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationCountDTO;
+import pl.wsb.chesspair.tournament.dto.ChangeRegistrationStatusRequestDTO;
 
 @DataJpaTest
 @Import(TournamentRegistrationService.class)
@@ -84,6 +85,42 @@ class TournamentRegistrationServiceTest {
                         tuple("Jesienny turniej Merito", 2L),
                         tuple("Październikowy turniej akademicki", 2L));
     }
+
+    @Test
+    @DisplayName("Wyszukiwanie zwraca 7 potwierdzonych zapisów")
+    void searchConfirmed() {
+        assertThat(service.search("CONFIRMED")).hasSize(7)
+                .extracting(TournamentRegistrationResponseDTO::getStatus)
+                .containsOnly("CONFIRMED");
+    }
+
+    @Test
+    @DisplayName("Brak anulowanych zapisów zwraca pustą listę")
+    void searchCancelled() {
+        assertThat(service.search("CANCELLED")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Anulowanie zapisu zmienia status na CANCELLED")
+    void cancelRegistration() {
+        ChangeRegistrationStatusRequestDTO request = new ChangeRegistrationStatusRequestDTO();
+        request.setStatus("CANCELLED");
+        TournamentRegistrationResponseDTO result = service.changeStatus(1L, request);
+        assertThat(result.getStatus()).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    @DisplayName("Nie można zmienić statusu anulowanego zapisu")
+    void changeCancelledRegistration() {
+        ChangeRegistrationStatusRequestDTO request = new ChangeRegistrationStatusRequestDTO();
+        request.setStatus("CANCELLED");
+        service.changeStatus(1L, request);
+        request.setStatus("CONFIRMED");
+        assertThatThrownBy(() -> service.changeStatus(1L, request))
+                .isInstanceOf(InvalidStatusChangeException.class);
+    }
+
+
 
     private static NewTournamentRegistrationRequestDTO request(Long playerId, Long tournamentId) {
         NewTournamentRegistrationRequestDTO request = new NewTournamentRegistrationRequestDTO();

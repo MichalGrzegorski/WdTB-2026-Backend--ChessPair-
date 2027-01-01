@@ -69,4 +69,7 @@ public class TournamentRegistration {
         return status;
     }
 
+    public void changeStatus(String status) {
+        this.status = status;
+    }
 }

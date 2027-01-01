@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,6 +25,7 @@ import pl.wsb.chesspair.tournament.application.TournamentRegistrationService;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationResponseDTO;
 import pl.wsb.chesspair.tournament.application.ResourceNotFoundException;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationCountDTO;
+import pl.wsb.chesspair.tournament.application.InvalidStatusChangeException;
 
 @WebMvcTest(TournamentRegistrationController.class)
 class TournamentRegistrationControllerTest {
@@ -104,6 +107,29 @@ class TournamentRegistrationControllerTest {
         mvc.perform(get(URL + "/report"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].registrations").value(2));
+    }
+
+    @Test
+    @DisplayName("PATCH z niepoprawnym statusem zwraca 400")
+    void changeStatusInvalid() throws Exception {
+        mvc.perform(patch(URL + "/8/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"ABC\"}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("PATCH anulowanego zapisu zwraca 409")
+    void changeStatusConflict() throws Exception {
+        when(service.changeStatus(eq(8L), any()))
+                .thenThrow(new InvalidStatusChangeException(8L));
+        mvc.perform(patch(URL + "/8/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"CONFIRMED\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title")
+                        .value("Niedozwolona zmiana statusu"));
     }
 
     private static TournamentRegistrationResponseDTO registration() {
