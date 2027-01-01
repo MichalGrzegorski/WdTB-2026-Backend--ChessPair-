@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.wsb.chesspair.tournament.application.PlayerAlreadyRegisteredException;
 import pl.wsb.chesspair.tournament.application.ResourceNotFoundException;
+import pl.wsb.chesspair.tournament.application.InvalidStatusChangeException;
 
 @RestControllerAdvice
 public class ApiErrors {
@@ -19,6 +20,12 @@ public class ApiErrors {
     public ProblemDetail notFound(ResourceNotFoundException e) {
         return problem(HttpStatus.NOT_FOUND, "Nie znaleziono", e);
     }
+
+    @ExceptionHandler(InvalidStatusChangeException.class)
+    public ProblemDetail invalidStatusChange(InvalidStatusChangeException e) {
+        return problem(HttpStatus.CONFLICT,"Niedozwolona zmiana statusu", e);
+    }
+
 
     private static ProblemDetail problem(HttpStatus status, String title, RuntimeException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, e.getMessage());

@@ -13,6 +13,7 @@ import pl.wsb.chesspair.tournament.entity.TournamentRegistration;
 import pl.wsb.chesspair.tournament.repository.TournamentRegistrationRepository;
 import pl.wsb.chesspair.tournament.repository.TournamentRepository;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationCountDTO;
+import pl.wsb.chesspair.tournament.dto.ChangeRegistrationStatusRequestDTO;
 
 @Service
 @Transactional(readOnly = true)
@@ -62,6 +63,18 @@ public class TournamentRegistrationService {
         TournamentRegistration saved = registrations.save(
                 new TournamentRegistration(player, tournament, LocalDateTime.now(), NEW_STATUS));
         return TournamentRegistrationResponseDTO.from(saved);
+    }
+
+    @Transactional
+    public TournamentRegistrationResponseDTO changeStatus(Long id, ChangeRegistrationStatusRequestDTO request) {
+        TournamentRegistration registration = find(id);
+
+        if ("CANCELLED".equals(registration.getStatus())) {
+            throw new InvalidStatusChangeException(id);
+        }
+
+        registration.changeStatus(request.getStatus());
+        return TournamentRegistrationResponseDTO.from(registration);
     }
 
     private TournamentRegistration find(Long id) {
