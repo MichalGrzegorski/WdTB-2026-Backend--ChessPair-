@@ -15,6 +15,7 @@ import pl.wsb.chesspair.tournament.application.TournamentRegistrationService;
 import pl.wsb.chesspair.tournament.dto.NewTournamentRegistrationRequestDTO;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationResponseDTO;
 import pl.wsb.chesspair.tournament.dto.TournamentRegistrationCountDTO;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/registrations")
@@ -29,6 +30,11 @@ public class TournamentRegistrationController {
     @GetMapping
     public List<TournamentRegistrationResponseDTO> all() {
         return service.all();
+    }
+
+    @GetMapping("/search")
+    public List<TournamentRegistrationResponseDTO> search(@RequestParam String status) {
+        return service.search(status);
     }
 
     @GetMapping("/{id}")

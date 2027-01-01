@@ -16,4 +16,6 @@ public interface TournamentRegistrationRepository extends JpaRepository<Tourname
     List<TournamentRegistrationCount> countRegistrationsPerTournament();
 
     boolean existsByPlayer_IdAndTournament_Id(Long playerId, Long tournamentId);
+
+    List<TournamentRegistration> findByStatus(String status);
 }

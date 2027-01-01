@@ -36,6 +36,10 @@ public class TournamentRegistrationService {
         return registrations.findAll().stream().map(TournamentRegistrationResponseDTO::from).toList();
     }
 
+    public List<TournamentRegistrationResponseDTO> search(String status) {
+        return registrations.findByStatus(status).stream().map(TournamentRegistrationResponseDTO::from).toList();
+    }
+
     public TournamentRegistrationResponseDTO byId(Long id) {
         return TournamentRegistrationResponseDTO.from(find(id));
     }
